@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151d">
+  <meta name="description" content="A work-in-progress matching decompilation of Paper Mario: The Thousand-Year Door.">
+  <title>ttyd — Paper Mario: The Thousand-Year Door</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #10151d;
+      color: #eef2f8;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #a7b2c2;
+      --line: #2a3442;
+      --accent: #8bd5ca;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    a { color: inherit; }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+    header { border-bottom: 1px solid var(--line); }
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { color: #fff; font-size: 1.2rem; font-weight: 750; letter-spacing: -.04em; text-decoration: none; }
+    .nav-links { display: flex; gap: 24px; color: var(--muted); font-size: .92rem; }
+    .nav-links a { text-decoration: none; }
+    .nav-links a:hover, .text-link:hover { color: var(--accent); }
+
+    main { padding: 76px 0 88px; }
+    .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { max-width: 780px; margin: 16px 0; font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1.03; letter-spacing: -.065em; }
+    .intro { max-width: 650px; margin: 0; color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.7; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; padding: 0 18px; border: 1px solid var(--line); border-radius: 7px; font-size: .94rem; font-weight: 650; text-decoration: none; }
+    .button.primary { border-color: var(--accent); background: var(--accent); color: #101a1c; }
+    .button:hover { transform: translateY(-1px); }
+
+    .version { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
+    .tag { border: 1px solid var(--line); border-radius: 99px; padding: 7px 12px; color: #d3dce8; font-size: .83rem; }
+    .notice { display: flex; gap: 14px; margin-top: 64px; padding: 20px 22px; border: 1px solid #4b4330; border-radius: 9px; background: #211f1a; color: #ded5bc; line-height: 1.65; }
+    .notice strong { color: #fff0be; }
+    .notice p { margin: 0; }
+
+    section { margin-top: 72px; }
+    h2 { margin: 0 0 10px; font-size: 1.7rem; letter-spacing: -.035em; }
+    .section-copy { margin: 0 0 24px; color: var(--muted); line-height: 1.65; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card { min-height: 142px; padding: 20px; border: 1px solid var(--line); border-radius: 9px; background: #151c25; text-decoration: none; transition: border-color .15s, transform .15s; }
+    .card:hover { transform: translateY(-2px); border-color: #65758a; }
+    .card strong { display: block; margin-bottom: 9px; font-size: 1rem; }
+    .card span { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+
+    .build { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; padding: 24px; border: 1px solid var(--line); border-radius: 9px; background: #151c25; }
+    .build p { margin: 0; color: var(--muted); line-height: 1.6; }
+    code { color: #d7e8e4; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .9em; }
+    footer { border-top: 1px solid var(--line); padding: 24px 0 34px; color: var(--muted); font-size: .88rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 18px; }
+    .text-link { color: #dce5ef; text-decoration: none; }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      main { padding-top: 56px; }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 28px, 1080px); }
+      .nav { min-height: 62px; }
+      .nav-links { gap: 14px; font-size: .82rem; }
+      .grid { grid-template-columns: 1fr; }
+      .card { min-height: 0; }
+      .build { grid-template-columns: 1fr; }
+      .build .button { justify-self: start; }
+      footer .wrap { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap nav" aria-label="Main navigation">
+      <a class="brand" href="https://github.com/EkremFast/ttyd">ttyd</a>
+      <div class="nav-links">
+        <a href="#project">Project</a>
+        <a href="#source">Source</a>
+        <a href="#building">Building</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section id="project" aria-labelledby="title" style="margin-top: 0">
+      <div class="eyebrow">A decompilation project</div>
+      <h1 id="title">Paper Mario:<br>The Thousand-Year Door</h1>
+      <p class="intro">A work-in-progress matching decompilation of the GameCube classic, focused on understanding and rebuilding the original game code.</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/EkremFast/ttyd">Browse the repository <span aria-hidden="true">&nbsp;↗</span></a>
+        <a class="button" href="https://github.com/EkremFast/ttyd/blob/main/README.md#building">Read build instructions</a>
+      </div>
+      <div class="version" aria-label="Supported version">
+        <span class="tag">GameCube</span>
+        <span class="tag">G8MJ01</span>
+        <span class="tag">Revision 0 · Japan</span>
+      </div>
+    </section>
+
+    <aside class="notice">
+      <p><strong>About the game files:</strong> This repository does not contain game assets or assembly. An existing copy of the game is required to configure and build the project.</p>
+    </aside>
+
+    <section id="source" aria-labelledby="source-title">
+      <h2 id="source-title">Explore the source</h2>
+      <p class="section-copy">Take a look around the main parts of the decompilation.</p>
+      <div class="grid">
+        <a class="card" href="https://github.com/EkremFast/ttyd/tree/main/src">
+          <strong>Source code</strong>
+          <span>Decompiled game and system code.</span>
+        </a>
+        <a class="card" href="https://github.com/EkremFast/ttyd/tree/main/include">
+          <strong>Headers</strong>
+          <span>Declarations, structures, and interfaces.</span>
+        </a>
+        <a class="card" href="https://github.com/EkremFast/ttyd/tree/main/rels">
+          <strong>REL modules</strong>
+          <span>Code for the game's relocatable modules.</span>
+        </a>
+        <a class="card" href="https://github.com/EkremFast/ttyd/tree/main/tools">
+          <strong>Tools</strong>
+          <span>Utilities used to configure and build the project.</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="building" aria-labelledby="building-title">
+      <h2 id="building-title">Build the project</h2>
+      <div class="build">
+        <p>Install the required tools, provide a supported game disc image, then follow the full setup and platform-specific instructions in the README.</p>
+        <a class="button" href="https://github.com/EkremFast/ttyd/blob/main/README.md#building">Setup guide <span aria-hidden="true">&nbsp;↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>ttyd · Paper Mario: The Thousand-Year Door decompilation</span>
+      <span><a class="text-link" href="https://github.com/EkremFast/ttyd">GitHub</a> · <a class="text-link" href="https://github.com/EkremFast/ttyd/blob/main/LICENSE">License</a></span>
+    </div>
+  </footer>
+</body>
+</html>
